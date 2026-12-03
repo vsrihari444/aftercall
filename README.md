@@ -10,6 +10,15 @@ There is no login. The job board lives in this browser’s `localStorage`.
 
 This repository was written for the [Zyrelyx Global AI Hackathon](https://zyrelyx-global-ai-hackathon.devpost.com/) sprint window, 1–7 December 2026. All core application code, prompts, and agent logic were written for this submission. AfterCall is not Applymat, not a fork of Applymat, and not a rebrand of any earlier product. Srihari Reddy Vunadi also works on other software. Those codebases are not in this repository.
 
+## Live demo
+
+The app is deployed on Render’s free plan:
+
+- Desk: [https://aftercall-sh39.onrender.com](https://aftercall-sh39.onrender.com)
+- Architecture: [https://aftercall-sh39.onrender.com/architecture](https://aftercall-sh39.onrender.com/architecture)
+
+Open the desk in a private window, confirm the header says the key is set, and click **Run sample** on a fictional sample. Free Render services sleep after about 15 minutes without traffic. The first request after sleep often takes around 30 seconds, and can take about a minute.
+
 ## Architecture
 
 ```mermaid
@@ -53,7 +62,7 @@ The model is Google Gemini, default `gemini-3.5-flash-lite`, called only from th
 
 ## Run a sample
 
-Open the app, confirm the header says the key is set, and click **Run sample** on Northline Heating, Bramble Dental, or Harbor & Pine. Each card is marked **Fictional**. Names, phone numbers, and businesses in the samples are invented.
+Open the [live desk](https://aftercall-sh39.onrender.com), confirm the header says the key is set, and click **Run sample** on Northline Heating, Bramble Dental, or Harbor & Pine. Each card is marked **Fictional**. Names, phone numbers, and businesses in the samples are invented.
 
 Then:
 
@@ -80,19 +89,28 @@ Open [http://localhost:3000](http://localhost:3000). The dev server listens on `
 
 `npm test` runs the agent pipeline with the model mocked. `npm run typecheck` runs the TypeScript compiler. `npm run build && npm start` matches the production process.
 
-## What Srihari must do to deploy
+## Deployed on Render
 
-No money. The key stays in the host environment, never in git, the pull request, or chat.
+The public demo already runs on a Render free web service at [https://aftercall-sh39.onrender.com](https://aftercall-sh39.onrender.com). The service auto-deploys from the `main` branch of this repository. The plan is Free. No paid hosting plan is required for the demo.
+
+The health check is `GET /health` and does not call Gemini, so a missing key will not fail the deploy. A missing key **will** show a banner in the app.
+
+Free web services sleep after about 15 minutes without traffic. The first request after sleep often takes around 30 seconds, and can take about a minute, while Render shows its own loading page. Open the URL once before you record the demo or review the app.
+
+The Gemini key stays in the host environment, never in git, a pull request, or chat.
+
+Record the 2–4 minute walkthrough from the **live** URL, not localhost. Upload it to YouTube or Vimeo as Public or Unlisted. The internal cutoff for the Devpost submission is Saturday, 6 December 2026, 9:00 PM Eastern.
+
+### Rebuild the service
+
+If you need to recreate the service, spend nothing:
 
 1. Create a free Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey). The free tier is enough. The default model is `gemini-3.5-flash-lite`. Confirm the key is allowed to call that model. If AI Studio offers a different current free-tier Flash model, set `GEMINI_MODEL` to that id.
-2. In the [Render dashboard](https://dashboard.render.com), choose **New → Blueprint**. Connect the public GitHub repo `vsrihari444/aftercall` (branch `main` after this pull request is merged). Render reads `render.yaml`.
-3. When Render asks for `GEMINI_API_KEY`, paste the key. Leave the plan on **Free** and the region on **Oregon** unless you have a reason to change region. `GEMINI_MODEL` is already set in the Blueprint.
-4. Wait for the first deploy. The health check is `GET /health` and does not call Gemini, so a missing key will not fail the deploy. A missing key **will** show a banner in the app.
-5. Open the `onrender.com` URL in a private window. The header should say the key is set. Run the Northline Heating sample. You should see a ticket, four quoted scores, and a draft. Click **Approve draft** and confirm the stamp says it was not sent.
-6. Free web services sleep after about 15 minutes without traffic. The first hit after sleep can take about a minute while Render shows its own loading page. Open the URL once before you record the demo.
-7. Record the 2–4 minute walkthrough from the **live** URL, not localhost. Upload it to YouTube or Vimeo as Public or Unlisted. Submit the Devpost project before the internal cutoff: Saturday, 6 December 2026, 9:00 PM Eastern.
+2. In the [Render dashboard](https://dashboard.render.com), choose **New → Blueprint**. Connect the public GitHub repo `vsrihari444/aftercall` on branch `main`. Render reads `render.yaml`.
+3. When Render asks for `GEMINI_API_KEY`, paste the key. Leave the plan on **Free**. `GEMINI_MODEL` is already set in the Blueprint.
+4. Wait for the deploy. Then open [https://aftercall-sh39.onrender.com](https://aftercall-sh39.onrender.com) in a private window, confirm the header says the key is set, and run the Northline Heating sample. You should see a ticket, quoted scores, and a draft. Click **Approve draft** and confirm the stamp says it was not sent.
 
-Manual equivalent, if you would rather not use the Blueprint: **New → Web Service**, runtime Node, build command `npm ci && npm run build`, start command `npm start`, health check path `/health`, plan Free. Add `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite`. The start command binds `0.0.0.0` and Render’s `PORT`.
+Manual equivalent: **New → Web Service**, runtime Node, build command `npm ci && npm run build`, start command `npm start`, health check path `/health`, plan Free. Add `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite`. The start command binds `0.0.0.0` and Render’s `PORT`.
 
 ### Cloudflare
 
@@ -124,7 +142,7 @@ No test calls the live Gemini API.
 - [Vitest](https://vitest.dev/) — tests.
 - [Google Gemini API](https://ai.google.dev/gemini-api/docs), model `gemini-3.5-flash-lite` by default — the only model. Free tier. No other LLM, speech vendor, or agent platform.
 - [Fraunces](https://fonts.google.com/specimen/Fraunces), [Source Sans 3](https://fonts.google.com/specimen/Source+Sans+3), and [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono), loaded with `next/font` from Google Fonts.
-- [Render](https://render.com/) — the free web service described in `render.yaml`.
+- [Render](https://render.com/) — the free web service at [https://aftercall-sh39.onrender.com](https://aftercall-sh39.onrender.com), described in `render.yaml`.
 
 No shadcn/ui, LangChain, LangGraph, or paid API. Sample transcripts were written for this demo and are fictional.
 
