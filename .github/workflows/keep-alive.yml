@@ -1,0 +1,30 @@
+# Pings the public demo so Render's free instance does not spin down after 15 idle minutes.
+# GitHub's shortest schedule is 5 minutes, which leaves room for a delayed run.
+# Scheduled runs happen only on the default branch. No secrets are required.
+name: keep-alive
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/keep-alive.yml
+      - scripts/keep-alive.sh
+  pull_request:
+    paths:
+      - .github/workflows/keep-alive.yml
+      - scripts/keep-alive.sh
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Request /health
+        run: bash scripts/keep-alive.sh

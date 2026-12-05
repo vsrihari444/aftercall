@@ -17,7 +17,7 @@ The app is deployed on Render’s free plan:
 - Desk: [https://aftercall-sh39.onrender.com](https://aftercall-sh39.onrender.com)
 - Architecture: [https://aftercall-sh39.onrender.com/architecture](https://aftercall-sh39.onrender.com/architecture)
 
-Open the desk in a private window, confirm the header says the key is set, and click **Run sample** on a fictional sample. Free Render services sleep after about 15 minutes without traffic. The first request after sleep often takes around 30 seconds, and can take about a minute.
+Open the desk in a private window, confirm the header says the key is set, and click **Run sample** on a fictional sample. A GitHub Actions workflow requests `/health` every 5 minutes so this free instance stays awake. See [Staying awake](#staying-awake).
 
 ## Architecture
 
@@ -95,7 +95,17 @@ The public demo already runs on a Render free web service at [https://aftercall-
 
 The health check is `GET /health` and does not call Gemini, so a missing key will not fail the deploy. A missing key **will** show a banner in the app.
 
-Free web services sleep after about 15 minutes without traffic. The first request after sleep often takes around 30 seconds, and can take about a minute, while Render shows its own loading page. Open the URL once before you record the demo or review the app.
+### Staying awake
+
+Render spins a free web service down after 15 minutes without an inbound HTTP request, then shows its own “SERVICE WAKING UP” page for about a minute. Render’s platform health checks do not count as that traffic, and the wake page is served before this app starts, so it cannot be restyled on the free plan.
+
+[`.github/workflows/keep-alive.yml`](.github/workflows/keep-alive.yml) sends `GET /health` every 5 minutes from a public-repo GitHub Actions runner. `/health` returns `ok` and does not call Gemini. The request URL includes a timestamp so a cache cannot answer without reaching the instance. Five minutes is the shortest GitHub schedule. Ten minutes would leave almost no slack when GitHub delays a scheduled run, which it sometimes does. If a delay is longer than about 10 minutes, the next visitor can still see the wake page. Wait for it to finish and refresh. No secret is required, and Actions on this public repository does not bill the owner for the standard runner.
+
+Free instance hours are the real limit. Render grants **750 hours per workspace per calendar month**. A spun-down service spends none. One service that never sleeps uses about **744 hours in a 31-day month**, which fits, with only a few hours of margin. This workspace also has the free web service **applymat-staging** (`applymat-staging.onrender.com`). It shares the same 750 hours. While that service stays spun down it costs nothing. If it is also left running, the workspace can use up the grant, and Render then suspends **every** free web service in the workspace until the next month, including AfterCall. Hours reset on the 1st and do not roll over. Disable the `keep-alive` workflow in the Actions tab if you need the remaining hours for something else.
+
+This ping is ordinary inbound traffic to our own public URL, inside the published hour allowance. It is not a scrape, and it does not bypass authentication. Render’s free-tier docs describe the idle spin-down and the 750-hour cap as the controls. The acceptable-use rule against abusing capacity “for the purpose of evading payment” is aimed at unreasonable load that hides from billing. A few hundred bytes, twelve times an hour, still counts against the 750 hours.
+
+Open the live URL once before you record, in case the latest scheduled ping was delayed.
 
 The Gemini key stays in the host environment, never in git, a pull request, or chat.
 
